@@ -1,5 +1,8 @@
 import p1_newton
 import p2_vandermonde_lagrange
+import p3_derivacion
+import p4_integracion
+import p5_volumenes
 
 def obtener_datos(ruta, columnas, tipos):
     datos = []
@@ -90,7 +93,38 @@ def p2_resolucion(fecha, x, y):
         print('Instante maximo:', t)
         print('Caudal maximo:', peak)
 
+def p3_resolucion(x:list, y:list, fecha, x2:list, y2:list):
+    x = x.copy()
+    y = y.copy()
+    # (1) Diferenciacion centrada
+    t = [6, 18, 30, 54, 78]
+    dpt = p3_derivacion.derivacion_centrada(x, y, t, 3)
+    print(f'\nLluvia mas intensa: t={t[dpt.index(max(dpt))]} con {max(dpt)}mm/h')
 
+    # (2) Dato adicional
+    indice = x.index(78)
+    x.insert(indice, 77)
+    y.insert(indice, 141.5)
+
+    indice = x.index(78) + 1
+    x.insert(indice, 79)
+    y.insert(indice, 148.7)
+    dp78 = p3_derivacion.derivacion_centrada(x, y, [78], 1)
+    print(round(dp78[0], 4))
+
+    # (3) Convertir a metros cubicos
+    imax = max(dpt)/1000#m/h
+    a = 232*10**6#m²
+    volumen = imax * a#m³/h
+    print(f'm³/h {round(volumen, 4)}')
+
+    # (4) tabla 2 con h = 24h
+    t = [1, 2, 3, 4, 5, 6, 7]
+    dqt = p3_derivacion.derivacion_centrada(x2, y2, t, 1)
+    print(f'Subio más rápido: dia {t[dqt.index(max(dqt))]}')
+    print(f'Bajo más rápido: dia {t[dqt.index(min(dqt))]}')
+    for i in range(len(dqt)-1):
+        if dqt[i] * dqt[i+1] < 0: print(f'Cambio de signo entre t={t[i]} y t={t[i+1]}')
     
 if __name__ == '__main__':
     x1, y1 = obtener_datos('./data/lluvia_talca.csv', [0, 1], [float, float])
@@ -98,3 +132,4 @@ if __name__ == '__main__':
 
     p1_resolucion(x1, y1)
     p2_resolucion(fecha, x2, y2)
+    p3_resolucion(x1, y1, fecha, x2, y2)
