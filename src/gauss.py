@@ -1,8 +1,6 @@
 # Contadores globales (se reinician en cada corrida)
 cont = {}
 
-
-
 def reiniciar():
     cont.update(muldiv_pasos=[], addsub_pasos=[], muldiv_sust=0, addsub_sust=0,
                 comparaciones=0, intercambios=0, mult_max=0, a_max=0)

@@ -150,6 +150,35 @@ def p4_resolucion(fecha, x, y):
     print(f'Volumen exceso: {vexceso/10**6:.4f} Mm³')
     print(f'Porcentaje respecto a Colbun: {porcentaje:.4f}%')
 
+def p5_resolucion(x, y):
+    # (1) Volumen total y piscinas olimpicas
+    v = p5_volumenes.volumen_lluvia(y[x.index(96)], 232)
+    piscinas = p5_volumenes.piscinas(v)
+
+    print(f'\nVolumen total: {v:.4f} m³')
+    print(f'Piscinas olimpicas: {piscinas:.4f}')
+
+    # (2) Obtener P(48) estimado
+    tabla = p1_newton.iterar_diferencias(x, y, 13, 4)
+    vap = p1_newton.newton_regresivo(x, tabla, 13, 48)
+    vex = 82.4
+
+    p24 = y[x.index(24)]
+    p72 = y[x.index(72)]
+
+    l23ap = p5_volumenes.lluvia_diaria(p24, vap)
+    l24ap = p5_volumenes.lluvia_diaria(vap, p72)
+
+    l23ex = p5_volumenes.lluvia_diaria(p24, vex)
+    l24ex = p5_volumenes.lluvia_diaria(vex, p72)
+
+    print(f'23 junio estimado: {l23ap:.4f} mm')
+    print(f'23 junio real: {l23ex:.4f} mm')
+    print(f'Diferencia: {l23ap-l23ex:.4f} mm')
+
+    print(f'24 junio estimado: {l24ap:.4f} mm')
+    print(f'24 junio real: {l24ex:.4f} mm')
+    print(f'Diferencia: {l24ap-l24ex:.4f} mm')
     
 if __name__ == '__main__':
     x1, y1 = obtener_datos('./data/lluvia_talca.csv', [0, 1], [float, float])
@@ -159,3 +188,4 @@ if __name__ == '__main__':
     p2_resolucion(fecha, x2, y2)
     p3_resolucion(x1, y1, fecha, x2, y2)
     p4_resolucion(fecha, x2, y2)
+    p5_resolucion(x1, y1)
