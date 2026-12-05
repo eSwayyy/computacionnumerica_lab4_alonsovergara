@@ -3,6 +3,7 @@ import p2_vandermonde_lagrange
 import p3_derivacion
 import p4_integracion
 import p5_volumenes
+import generar_resultados
 
 def obtener_datos(ruta, columnas, tipos):
     datos = []
@@ -36,9 +37,9 @@ def p1_resolucion(x, y):
 
     # (4) encontramos el valor exacto P(48)=82.4
     vex = 82.4
-    print(f"\nError absoluto: {p1_newton.error_absoluto(vex, vap):.4f} mm")
-    print(f"Error relativo: {p1_newton.error_relativo(vex, vap):.4f} %")
-    print(f"Error real: {p1_newton.error_real(vex, vap):.4f} mm")
+    generar_resultados.p1_errores(vex, p1_newton.error_absoluto(vex, vap),
+                                 p1_newton.error_relativo(vex, vap),
+                                 p1_newton.error_real(vex, vap))
 
 def p2_resolucion(fecha, x, y):
     # (1) Armar y resolver vandermonde
@@ -51,7 +52,7 @@ def p2_resolucion(fecha, x, y):
     b = [1072.99, 3442.50, 5481.77, 5210.95]
     xvm = p2_vandermonde_lagrange.gauss.gauss(a, b, 'parcial')[0]
     xev = p2_vandermonde_lagrange.evaluar(xvm, 2.5)
-    print(xev)
+
 
     # (2) Resolver con lagrange
     xlg = [0, 1, 2, 3]
@@ -69,12 +70,11 @@ def p2_resolucion(fecha, x, y):
     if xddv < 0: 
         peak = p2_vandermonde_lagrange.evaluar(xvm, soluciones[0])
         dia, hora, minutos = p2_vandermonde_lagrange.instante_a_fecha(soluciones[0])
-        print(f'{fecha[x.index(dia)]} {hora}:{minutos}')
-        print('instante maximo: ', soluciones[0])
-        print('caudal maximo: ', peak)
+        generar_resultados.p2_peak(3, xvm, dx, ddx, xddv, soluciones[0], peak,
+                                   fecha[x.index(dia)], hora, minutos)
 
     # (4) Polinomio de grado 2
-        a = [
+    a = [
         [1, 1, 1],
         [4, 2, 1],
         [9, 3, 1]
@@ -90,8 +90,8 @@ def p2_resolucion(fecha, x, y):
         peak = p2_vandermonde_lagrange.evaluar(xvm2, t)
         dia, hora, minutos = p2_vandermonde_lagrange.instante_a_fecha(t)
         print(f'{fecha[x.index(dia)]} {hora}:{minutos}')
-        print('Instante maximo:', t)
-        print('Caudal maximo:', peak)
+        generar_resultados.p2_peak(2, xvm2, dx, ddx, xddv, t, peak,
+                                fecha[x.index(dia)], hora, minutos)
 
 def p3_resolucion(x:list, y:list, fecha, x2:list, y2:list):
     x = x.copy()
@@ -121,42 +121,38 @@ def p3_resolucion(x:list, y:list, fecha, x2:list, y2:list):
     # (4) tabla 2 con h = 24h
     t = [1, 2, 3, 4, 5, 6, 7]
     dqt = p3_derivacion.derivacion_centrada(x2, y2, t, 1)
-    print(f'Subio más rápido: dia {t[dqt.index(max(dqt))]}')
-    print(f'Bajo más rápido: dia {t[dqt.index(min(dqt))]}')
+    generar_resultados.p3_caudal(t, dqt, t[dqt.index(max(dqt))], t[dqt.index(min(dqt))])
     for i in range(len(dqt)-1):
-        if dqt[i] * dqt[i+1] < 0: print(f'Cambio de signo entre t={t[i]} y t={t[i+1]}')
+        if dqt[i] * dqt[i+1] < 0: generar_resultados.p3_cambio_signo(t[i], t[i+1])
 
 def p4_resolucion(fecha, x, y):
     t=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     h = 86400
     # (1)
     it = p4_integracion.trapecio(x, y, t, h)
-    print(f'\nTrapecio: {it/10**6:.4f} Mm³')
+    generar_resultados.p4_trapecio(it)
     # (2)
     is13 = p4_integracion.simpson13(x, y, t, h)
-    print(f'Simpson1/3: {is13/10**6:.4f} Mm³')
+    generar_resultados.p4_simpson13(is13)
     # (3)
     is38 = p4_integracion.simpson38(x, y, t, h)
-    print(f'Simpson3/8: {is38/10**6:.4f} Mm³')
+    generar_resultados.p4_simpson38(is38)
     # (4)
     inc4 = p4_integracion.newton_cotes4(x, y, t, h)
-    print(f'Newton-Cotes n=4: {inc4/10**6:.4f} Mm³')
+    generar_resultados.p4_newton_cotes4(inc4)
     # (5) Comparacion con embalse Colbun
     vnormal = 268.15*12*h
     vexceso = is13 - vnormal
     vcolbun = 1544*10**6
     porcentaje = (vexceso/vcolbun)*100
-    print(f'Volumen normal: {vnormal/10**6:.4f} Mm³')
-    print(f'Volumen exceso: {vexceso/10**6:.4f} Mm³')
-    print(f'Porcentaje respecto a Colbun: {porcentaje:.4f}%')
+    generar_resultados.p4_colbun(vnormal, vexceso, porcentaje)
 
 def p5_resolucion(x, y):
     # (1) Volumen total y piscinas olimpicas
     v = p5_volumenes.volumen_lluvia(y[x.index(96)], 232)
     piscinas = p5_volumenes.piscinas(v)
 
-    print(f'\nVolumen total: {v:.4f} m³')
-    print(f'Piscinas olimpicas: {piscinas:.4f}')
+    generar_resultados.p5_volumen(v, piscinas)
 
     # (2) Obtener P(48) estimado
     tabla = p1_newton.iterar_diferencias(x, y, 13, 4)
@@ -172,13 +168,7 @@ def p5_resolucion(x, y):
     l23ex = p5_volumenes.lluvia_diaria(p24, vex)
     l24ex = p5_volumenes.lluvia_diaria(vex, p72)
 
-    print(f'23 junio estimado: {l23ap:.4f} mm')
-    print(f'23 junio real: {l23ex:.4f} mm')
-    print(f'Diferencia: {l23ap-l23ex:.4f} mm')
-
-    print(f'24 junio estimado: {l24ap:.4f} mm')
-    print(f'24 junio real: {l24ex:.4f} mm')
-    print(f'Diferencia: {l24ap-l24ex:.4f} mm')
+    generar_resultados.p5_lluvia_diaria(l23ap, l23ex, l24ap, l24ex)
     
 if __name__ == '__main__':
     x1, y1 = obtener_datos('./data/lluvia_talca.csv', [0, 1], [float, float])
