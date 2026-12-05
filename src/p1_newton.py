@@ -14,7 +14,7 @@ def iterar_diferencias(x, y, k, i):
     for j in range(k, k+i+1):
         fila = []
         for orden in range(k+i-j+1):
-            fila.append(diferencias_divididas(x, y, j, orden))
+            fila.append(round(diferencias_divididas(x, y, j, orden), 4))
         tabla.append(fila)
     return tabla
 
