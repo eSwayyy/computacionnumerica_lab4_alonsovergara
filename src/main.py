@@ -125,6 +125,31 @@ def p3_resolucion(x:list, y:list, fecha, x2:list, y2:list):
     print(f'Bajo más rápido: dia {t[dqt.index(min(dqt))]}')
     for i in range(len(dqt)-1):
         if dqt[i] * dqt[i+1] < 0: print(f'Cambio de signo entre t={t[i]} y t={t[i+1]}')
+
+def p4_resolucion(fecha, x, y):
+    t=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    h = 86400
+    # (1)
+    it = p4_integracion.trapecio(x, y, t, h)
+    print(f'\nTrapecio: {it/10**6:.4f} Mm³')
+    # (2)
+    is13 = p4_integracion.simpson13(x, y, t, h)
+    print(f'Simpson1/3: {is13/10**6:.4f} Mm³')
+    # (3)
+    is38 = p4_integracion.simpson38(x, y, t, h)
+    print(f'Simpson3/8: {is38/10**6:.4f} Mm³')
+    # (4)
+    inc4 = p4_integracion.newton_cotes4(x, y, t, h)
+    print(f'Newton-Cotes n=4: {inc4/10**6:.4f} Mm³')
+    # (5) Comparacion con embalse Colbun
+    vnormal = 268.15*12*h
+    vexceso = is13 - vnormal
+    vcolbun = 1544*10**6
+    porcentaje = (vexceso/vcolbun)*100
+    print(f'Volumen normal: {vnormal/10**6:.4f} Mm³')
+    print(f'Volumen exceso: {vexceso/10**6:.4f} Mm³')
+    print(f'Porcentaje respecto a Colbun: {porcentaje:.4f}%')
+
     
 if __name__ == '__main__':
     x1, y1 = obtener_datos('./data/lluvia_talca.csv', [0, 1], [float, float])
@@ -133,3 +158,4 @@ if __name__ == '__main__':
     p1_resolucion(x1, y1)
     p2_resolucion(fecha, x2, y2)
     p3_resolucion(x1, y1, fecha, x2, y2)
+    p4_resolucion(fecha, x2, y2)
