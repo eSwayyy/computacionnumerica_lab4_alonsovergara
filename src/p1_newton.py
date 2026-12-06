@@ -14,7 +14,7 @@ def iterar_diferencias(x, y, k, i):
     for j in range(k, k+i+1):
         fila = []
         for orden in range(k+i-j+1):
-            fila.append(round(diferencias_divididas(x, y, j, orden), 4))
+            fila.append(diferencias_divididas(x, y, j, orden))
         tabla.append(fila)
     return tabla
 
@@ -32,7 +32,7 @@ def newton_regresivo(x, tabla, k, t):
         producto *= t - x[k+n-i]
         resultado += b[i] * producto
 
-    return round(resultado, 4)
+    return resultado
 
 def error_estimado(b, x, k, i, t):
     producto = 1
